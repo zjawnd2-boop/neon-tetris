@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NEON TETRIS - Cyberpunk Retro Arcade</title>
+  <!-- Google Fonts for retro cyberpunk typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="cyber-background"></div>
+  <div class="scanlines"></div>
+
+  <div class="app-container">
+    <header class="game-header">
+      <h1 class="neon-title" data-text="NEON TETRIS">NEON TETRIS</h1>
+      <p class="subtitle">RETRO CYBERPUNK ARCADE</p>
+    </header>
+
+    <div class="game-layout">
+      <!-- Left Panel: Hold & Instructions -->
+      <aside class="side-panel left-panel">
+        <div class="panel-box" id="hold-panel">
+          <h2 class="panel-title">HOLD</h2>
+          <div class="canvas-container">
+            <canvas id="hold-canvas" width="100" height="100"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-box controls-panel desktop-only">
+          <h2 class="panel-title">CONTROLS</h2>
+          <ul class="control-list">
+            <li><span class="key">←</span> <span class="action">Left</span></li>
+            <li><span class="key">→</span> <span class="action">Right</span></li>
+            <li><span class="key">↓</span> <span class="action">Soft Drop</span></li>
+            <li><span class="key">↑</span> <span class="action">Rotate CW</span></li>
+            <li><span class="key">Z</span> <span class="action">Rotate CCW</span></li>
+            <li><span class="key">Space</span> <span class="action">Hard Drop</span></li>
+            <li><span class="key">C</span> / <span class="key">Shift</span> <span class="action">Hold Piece</span></li>
+            <li><span class="key">P</span> / <span class="key">ESC</span> <span class="action">Pause</span></li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Center Panel: Main Board & Screens -->
+      <main class="main-board-container">
+        <div class="board-wrapper">
+          <canvas id="game-canvas" width="300" height="600"></canvas>
+
+          <!-- Start Screen Overlay -->
+          <div id="start-screen" class="overlay active">
+            <div class="overlay-content">
+              <div class="arcade-logo">🕹️</div>
+              <h2 class="neon-glow-text">INSERT COIN</h2>
+              <button id="start-btn" class="cyber-btn pulse">START GAME</button>
+              <button id="view-leaderboard-btn-start" class="cyber-btn secondary">LEADERBOARD</button>
+            </div>
+          </div>
+
+          <!-- Pause Screen Overlay -->
+          <div id="pause-screen" class="overlay">
+            <div class="overlay-content">
+              <h2 class="neon-glow-text">PAUSED</h2>
+              <p class="pause-desc">GAME IS TEMPORARILY SUSPENDED</p>
+              <button id="resume-btn" class="cyber-btn">RESUME</button>
+            </div>
+          </div>
+
+          <!-- Game Over Screen Overlay -->
+          <div id="gameover-screen" class="overlay">
+            <div class="overlay-content">
+              <h2 class="neon-glow-text error-glow">GAME OVER</h2>
+              <div class="score-summary">
+                <p>FINAL SCORE: <span id="final-score" class="highlight-val">0</span></p>
+                <p>LEVEL REACHED: <span id="final-level" class="highlight-val">1</span></p>
+              </div>
+
+              <!-- High Score Form (Hidden by default unless eligible) -->
+              <div id="high-score-form-container" class="hidden">
+                <p class="new-record-alert">NEW HIGH SCORE!</p>
+                <form id="high-score-form" onsubmit="return false;">
+                  <input type="text" id="player-name-input" maxlength="10" placeholder="ENTER NAME" required autocomplete="off">
+                  <button type="submit" id="submit-score-btn" class="cyber-btn success">SUBMIT RECORD</button>
+                </form>
+              </div>
+
+              <div id="gameover-actions">
+                <button id="restart-btn" class="cyber-btn">PLAY AGAIN</button>
+                <button id="view-leaderboard-btn-over" class="cyber-btn secondary">LEADERBOARD</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Panel: Next Piece, Stats & Control Buttons -->
+      <aside class="side-panel right-panel">
+        <div class="panel-box" id="next-panel">
+          <h2 class="panel-title">NEXT</h2>
+          <div class="canvas-container">
+            <canvas id="next-canvas" width="100" height="100"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-box stats-panel">
+          <h2 class="panel-title">STATS</h2>
+          <div class="stat-item">
+            <span class="stat-label">SCORE</span>
+            <span class="stat-value" id="score-val">000000</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">LEVEL</span>
+            <span class="stat-value" id="level-val">1</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">LINES</span>
+            <span class="stat-value" id="lines-val">0</span>
+          </div>
+        </div>
+
+        <div class="panel-box actions-panel">
+          <button id="pause-btn" class="control-btn" disabled>PAUSE</button>
+          <button id="sound-btn" class="control-btn">SOUND: ON</button>
+          <button id="leaderboard-btn" class="control-btn">RANKING</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Virtual Game Controller -->
+    <div class="mobile-controls">
+      <div class="dpad">
+        <button id="m-left" class="m-btn m-arrow">←</button>
+        <div class="dpad-vertical">
+          <button id="m-rotate-ccw" class="m-btn m-rotate-btn">↺</button>
+          <button id="m-down" class="m-btn m-arrow">↓</button>
+        </div>
+        <button id="m-right" class="m-btn m-arrow">→</button>
+      </div>
+      <div class="action-buttons">
+        <button id="m-hold" class="m-btn m-action-btn">HOLD</button>
+        <button id="m-rotate-cw" class="m-btn m-rotate-btn">↻</button>
+        <button id="m-drop" class="m-btn m-action-btn hard-drop-btn">HARD DROP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal Overlay -->
+  <div id="leaderboard-modal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 class="neon-glow-text">TOP CYBER RUNNERS</h2>
+      <div class="leaderboard-table-container">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th style="width: 20%;">RANK</th>
+              <th style="width: 50%;">NAME</th>
+              <th style="width: 30%; text-align: right;">SCORE</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-list">
+            <!-- Populated via Javascript -->
+          </tbody>
+        </table>
+      </div>
+      <button id="close-leaderboard-btn" class="cyber-btn secondary">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
